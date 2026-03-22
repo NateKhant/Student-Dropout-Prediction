@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dropout Prediction</title>
+    <style>
+        body { font-family: Arial; max-width: 600px; margin: auto; }
+        h2 { text-align: center; }
+        label { display: block; margin-top: 10px; }
+        input, select { width: 100%; padding: 6px; }
+        button { margin-top: 15px; width: 100%; padding: 10px; }
+        #result { margin-top: 20px; font-size: 18px; text-align: center; }
+    </style>
+</head>
+
+<body>
+
+<h2>Student Dropout Prediction</h2>
+
+<form id="form">
+
+<label>Age</label>
+<input type="number" id="Age">
+
+<label>Family Income</label>
+<input type="number" id="Family_Income">
+
+<label>Study Hours</label>
+<input type="number" id="Study_Hours_per_Day">
+
+<label>Attendance Rate</label>
+<input type="number" id="Attendance_Rate">
+
+<label>Assignment Delay Days</label>
+<input type="number" id="Assignment_Delay_Days">
+
+<label>Travel Time (minutes)</label>
+<input type="number" id="Travel_Time_Minutes">
+
+<label>Stress Index</label>
+<input type="number" id="Stress_Index">
+
+<label>CGPA</label>
+<input type="number" step="0.01" id="CGPA">
+
+<label>Gender</label>
+<select id="Gender">
+    <option value="Male">Male</option>
+    <option value="Female">Female</option>
+</select>
+
+<label>Internet Access</label>
+<select id="Internet">
+    <option value="Yes">Yes</option>
+    <option value="No">No</option>
+</select>
+
+<label>Part-Time Job</label>
+<select id="Job">
+    <option value="Yes">Yes</option>
+    <option value="No">No</option>
+</select>
+
+<label>Scholarship</label>
+<select id="Scholarship">
+    <option value="Yes">Yes</option>
+    <option value="No">No</option>
+</select>
+
+<label>Department</label>
+<select id="Department">
+    <option>Arts</option>
+    <option>Engineering</option>
+    <option>CS</option>
+    <option>Business</option>
+    <option>Science</option>
+</select>
+
+<label>Semester</label>
+<select id="Semester">
+    <option>Year 1</option>
+    <option>Year 2</option>
+    <option>Year 3</option>
+    <option>Year 4</option>
+</select>
+
+<label>Parental Education</label>
+<select id="ParentEdu">
+    <option>High School</option>
+    <option>Bachelor</option>
+    <option>Master</option>
+    <option>PhD</option>
+</select>
+
+<button type="button" onclick="predict()">Predict</button>
+
+</form>
+
+<h3 id="result"></h3>
+
+<script>
+function predict() {
+
+    let data = {
+        Age: parseFloat(Age.value),
+        Family_Income: parseFloat(Family_Income.value),
+        Study_Hours_per_Day: parseFloat(Study_Hours_per_Day.value),
+        Attendance_Rate: parseFloat(Attendance_Rate.value),
+        Assignment_Delay_Days: parseFloat(Assignment_Delay_Days.value),
+        Travel_Time_Minutes: parseFloat(Travel_Time_Minutes.value),
+        Stress_Index: parseFloat(Stress_Index.value),
+        CGPA: parseFloat(CGPA.value),
+
+        Gender_Male: (Gender.value === "Male") ? 1 : 0,
+        Internet_Access_Yes: (Internet.value === "Yes") ? 1 : 0,
+        Part_Time_Job_Yes: (Job.value === "Yes") ? 1 : 0,
+        Scholarship_Yes: (Scholarship.value === "Yes") ? 1 : 0,
+
+        // Department one-hot
+        Department_CS: (Department.value === "CS") ? 1 : 0,
+        Department_Business: (Department.value === "Business") ? 1 : 0,
+        Department_Engineering: (Department.value === "Engineering") ? 1 : 0,
+        Department_Science: (Department.value === "Science") ? 1 : 0,
+
+        // Semester one-hot
+        "Semester_Year 2": (Semester.value === "Year 2") ? 1 : 0,
+        "Semester_Year 3": (Semester.value === "Year 3") ? 1 : 0,
+        "Semester_Year 4": (Semester.value === "Year 4") ? 1 : 0,
+
+        // Parent education one-hot
+        Parental_Education_Bachelor: (ParentEdu.value === "Bachelor") ? 1 : 0,
+        Parental_Education_Master: (ParentEdu.value === "Master") ? 1 : 0,
+        Parental_Education_PhD: (ParentEdu.value === "PhD") ? 1 : 0
+    };
+
+    fetch('/predict', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(data)
+    })
+    .then(res => res.json())
+    .then(result => {
+        document.getElementById("result").innerText =
+            result.prediction === 1 ? "⚠️ Likely Dropout" : "✅ Likely Stay";
+    });
+}
+</script>
+
+</body>
+</html>
